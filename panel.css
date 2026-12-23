@@ -1,0 +1,245 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  background: #fafafa;
+  color: #09090b;
+}
+.wrap {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hdr-r {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  color: #71717a;
+}
+.badge.ok {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #15803d;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.card-t {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hash {
+  font-size: 10px;
+  font-family: ui-monospace, monospace;
+  color: #52525b;
+  background: #f4f4f5;
+  padding: 1px 5px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.card-m {
+  font-size: 11px;
+  color: #71717a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lbl {
+  font-size: 12px;
+  color: #3f3f46;
+}
+
+/* 自定义下拉 */
+.dd {
+  position: relative;
+  min-width: 126px;
+}
+.dd-btn {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+  color: #09090b;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+}
+.dd-btn:hover {
+  background: #f4f4f5;
+}
+.caret {
+  font-size: 10px;
+  color: #71717a;
+}
+.dd-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 100%;
+  background: #fff;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(9, 9, 11, 0.12);
+  padding: 3px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dd-opt {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: #09090b;
+  cursor: pointer;
+}
+.dd-opt:hover {
+  background: #f4f4f5;
+}
+.dd-opt.active {
+  background: #f4f4f5;
+  font-weight: 600;
+}
+
+/* 开关 */
+.sw {
+  position: relative;
+  display: inline-flex;
+  width: 32px;
+  height: 18px;
+  cursor: pointer;
+}
+.sw input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.sw i {
+  position: absolute;
+  inset: 0;
+  background: #d4d4d8;
+  border-radius: 999px;
+  transition: 0.16s;
+}
+.sw i::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: 0.16s;
+}
+.sw input:checked + i {
+  background: #18181b;
+}
+.sw input:checked + i::after {
+  transform: translateX(14px);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.btn {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn.sm {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pri {
+  background: #18181b;
+  color: #fff;
+}
+.pri:hover:not(:disabled) {
+  background: #27272a;
+}
+.out {
+  background: #fff;
+  color: #09090b;
+  border-color: #e4e4e7;
+}
+.out:hover:not(:disabled) {
+  background: #f4f4f5;
+}
+.dan {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+.dan:hover {
+  background: #fee2e2;
+}
+.hidden {
+  display: none !important;
+}

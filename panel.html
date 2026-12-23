@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>网页导出</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+        <div class="title">网页导出</div>
+        <div class="hdr-r">
+          <span id="statusBadge" class="badge">空</span>
+          <button id="toFloatBtn" class="btn out sm">悬浮窗</button>
+        </div>
+      </header>
+
+      <section id="lockedCard" class="card hidden">
+        <div class="card-top">
+          <span id="lockedTitle" class="card-t">-</span>
+          <span id="lockedHash" class="hash">#-</span>
+        </div>
+        <div id="lockedMeta" class="card-m">-</div>
+      </section>
+
+      <div class="row">
+        <span class="lbl">样式提取</span>
+        <div class="dd" id="cssDd">
+          <button type="button" class="dd-btn" id="cssDdBtn">
+            <span id="cssDdText">完整样式表</span>
+            <span class="caret">▾</span>
+          </button>
+          <div class="dd-menu hidden" id="cssDdMenu">
+            <button type="button" class="dd-opt active" data-val="stylesheet">完整样式表</button>
+            <button type="button" class="dd-opt" data-val="inline">内联计算样式</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="lbl">不同内容开新窗口</span>
+        <label class="sw"><input id="multiChk" type="checkbox" checked /><i></i></label>
+      </div>
+
+      <div class="actions">
+        <button id="pickBtn" class="btn pri">选择元素</button>
+        <button id="openPreviewBtn" class="btn out" disabled>打开预览</button>
+        <button id="copyBtn" class="btn out" disabled>复制代码</button>
+        <button id="clearBtn" class="btn dan hidden">清除</button>
+      </div>
+    </div>
+    <script src="panel.js"></script>
+  </body>
+</html>

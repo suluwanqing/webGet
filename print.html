@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>打印 PDF</title>
+    <style id="__print_ui_style">
+      .we-pbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 48px;
+        z-index: 2147483647;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+        background: #fff;
+        border-bottom: 1px solid #e4e4e7;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      }
+      .we-ptitle {
+        font-size: 13px;
+        font-weight: 600;
+        color: #09090b;
+      }
+      .we-pacts {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .we-pbtn {
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1px solid #e4e4e7;
+        background: #fff;
+        color: #09090b;
+      }
+      .we-pbtn.pri {
+        background: #18181b;
+        color: #fff;
+        border-color: #18181b;
+      }
+      .we-pbtn:hover {
+        opacity: 0.9;
+      }
+      #we-mount {
+        padding: 72px 0 36px;
+        display: flex;
+        justify-content: center;
+        background: #e4e4e7;
+        min-height: 100vh;
+        box-sizing: border-box;
+      }
+      #we-mount #__exp_sheet {
+        box-shadow: 0 10px 30px rgba(9, 9, 11, 0.14) !important;
+      }
+      @media print {
+        .we-pbar {
+          display: none !important;
+        }
+        #we-mount {
+          padding: 0 !important;
+          background: #fff !important;
+          min-height: 0 !important;
+          display: block !important;
+        }
+        #we-mount #__exp_sheet {
+          box-shadow: none !important;
+          margin: 0 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="we-pbar">
+      <span id="pTitle" class="we-ptitle">A4 打印预览</span>
+      <div class="we-pacts">
+        <button id="doPrintBtn" class="we-pbtn pri">打印 / 另存为 PDF</button>
+        <button id="closeBtn" class="we-pbtn">关闭</button>
+      </div>
+    </div>
+    <div id="we-mount"></div>
+    <script src="print.js"></script>
+  </body>
+</html>

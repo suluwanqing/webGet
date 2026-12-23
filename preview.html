@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>预览 - 网页导出</title>
+    <link rel="stylesheet" href="preview.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="hdr">
+        <div class="hdr-l">
+          <span id="pageTitle" class="page-t">未加载内容</span>
+          <span id="hashBadge" class="hash hidden">#-</span>
+          <span id="sizeMeta" class="meta"></span>
+        </div>
+        <div class="hdr-r">
+          <input
+            id="filenameInput"
+            class="inp fname"
+            type="text"
+            placeholder="文件名，如 个人记录-{date}"
+          />
+          <button id="copyBtn" class="btn out" disabled>复制</button>
+          <button id="htmlBtn" class="btn out" disabled>导出 HTML</button>
+          <button id="pngBtn" class="btn out" disabled>导出图片</button>
+          <button id="pdfBtn" class="btn pri" disabled>打印 PDF</button>
+        </div>
+      </header>
+
+      <div class="sub">
+        <div class="sub-l">
+          <label class="chk-pill"
+            ><input id="chkOnePage" type="checkbox" checked /><span>一页 A4</span></label
+          >
+          <label class="chk-pill"
+            ><input id="chkCenter" type="checkbox" checked /><span>上下居中</span></label
+          >
+          <label class="pad-lbl"
+            ><span>上下</span
+            ><input
+              id="padYInput"
+              class="inp pad-inp"
+              type="number"
+              min="0"
+              max="400"
+              value="0"
+              title="↑↓ 微调，Shift+↑↓ 步进10"
+          /></label>
+          <label class="pad-lbl"
+            ><span>左右</span
+            ><input
+              id="padXInput"
+              class="inp pad-inp"
+              type="number"
+              min="0"
+              max="200"
+              value="0"
+              title="↑↓ 微调，Shift+↑↓ 步进10"
+          /></label>
+          <span class="sep"></span>
+          <button id="toggleCropBtn" class="btn out sm" disabled>裁剪</button>
+          <button id="applyCropBtn" class="btn pri sm hidden">应用裁剪</button>
+          <button id="resetCropBtn" class="btn ghost sm hidden">取消裁剪</button>
+          <span class="sep"></span>
+          <button id="toggleInspectBtn" class="btn out sm" disabled>微调</button>
+          <button id="undoBtn" class="btn out sm" disabled title="后退一步 (Ctrl+Z)">撤销</button>
+          <button id="redoBtn" class="btn out sm" disabled title="前进一步 (Ctrl+Y)">重做</button>
+        </div>
+        <div class="sub-r">
+          <button id="zoomOutBtn" class="btn ghost icon" title="缩小">−</button>
+          <span id="zoomVal" class="zoom-v">100%</span>
+          <button id="zoomInBtn" class="btn ghost icon" title="放大">+</button>
+          <button id="zoomFitBtn" class="btn out sm">适应</button>
+        </div>
+      </div>
+
+      <main class="main">
+        <section id="canvasPane" class="pane">
+          <div id="emptyState" class="empty hidden">没有可预览的内容，请先在网页中选择元素。</div>
+          <div id="paperScaleBox" class="scale-box hidden">
+            <div id="paperWrap" class="paper">
+              <iframe id="previewFrame" title="预览"></iframe>
+              <div id="cropOverlay" class="crop-overlay hidden">
+                <div id="cropShadeTop" class="crop-shade"></div>
+                <div id="cropShadeBottom" class="crop-shade"></div>
+                <div id="cropLineTop" class="crop-line top">
+                  <span id="cropTopTag" class="crop-tag">0px</span>
+                </div>
+                <div id="cropLineBottom" class="crop-line bottom">
+                  <span id="cropBottomTag" class="crop-tag">0px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside id="inspectorPane" class="insp hidden">
+          <div class="insp-hdr">
+            <span class="insp-t">微调</span>
+            <button id="resetAllBtn" class="btn ghost sm">重置全部</button>
+          </div>
+          <div class="insp-body">
+            <div class="sel-card">
+              <div id="selLabel" class="sel-lbl">点击或双击左侧元素开始微调</div>
+              <div class="g3">
+                <button
+                  id="btnTextEdit"
+                  class="btn out sm"
+                  title="支持键入、Enter换行及划选局部文字改色"
+                >
+                  编辑文字
+                </button>
+                <button id="selParentBtn" class="btn out sm" disabled>选父级</button>
+                <button id="selHideBtn" class="btn dan sm" disabled>隐藏</button>
+              </div>
+              <div id="textSelHint" class="sel-hint hidden">
+                已开启编辑：可直接输入/换行，划选局部文字后修改样式仅作用于选中字。
+              </div>
+            </div>
+
+            <div id="hiddenSection" class="hidden-box hidden">
+              <div class="sec-row">
+                <span class="sec-t">已隐藏元素 (<span id="hiddenCount">0</span>)</span>
+                <button id="restoreAllHiddenBtn" class="btn ghost sm">全部恢复</button>
+              </div>
+              <div id="hiddenList" class="hidden-list"></div>
+            </div>
+
+            <div class="sec-row"><span class="sec-t">文字样式</span></div>
+            <div class="fmt-bar">
+              <button id="fmtBoldBtn" class="btn out sm fmt-b" disabled title="加粗">B</button>
+              <button id="fmtItalicBtn" class="btn out sm fmt-i" disabled title="斜体">I</button>
+              <button id="fmtUnderlineBtn" class="btn out sm fmt-u" disabled title="下划线">
+                U
+              </button>
+              <button id="fmtAlignL" class="btn out sm" disabled>左</button>
+              <button id="fmtAlignC" class="btn out sm" disabled>中</button>
+              <button id="fmtAlignR" class="btn out sm" disabled>右</button>
+            </div>
+            <div class="g2">
+              <label class="fld"
+                ><span>字号 (px)</span
+                ><input id="stFontSize" class="inp" type="number" min="8" max="96" disabled
+              /></label>
+              <label class="fld"
+                ><span>行高</span
+                ><input id="stLineHeight" class="inp" type="text" placeholder="1.5" disabled
+              /></label>
+            </div>
+            <div class="g2">
+              <label class="fld">
+                <span>文字颜色 (# / rgba)</span>
+                <div class="color-combo">
+                  <input id="stColorPicker" class="inp-c" type="color" disabled />
+                  <input id="stColorText" class="inp" type="text" placeholder="#18181b" disabled />
+                </div>
+              </label>
+              <label class="fld">
+                <span>背景颜色 (# / rgba)</span>
+                <div class="color-combo">
+                  <input id="stBgPicker" class="inp-c" type="color" disabled />
+                  <input id="stBgText" class="inp" type="text" placeholder="transparent" disabled />
+                </div>
+              </label>
+            </div>
+
+            <div class="sec-row">
+              <span class="sec-t">位置（拖拽自动吸附对齐线）</span
+              ><button id="fixResetPosBtn" class="btn ghost sm" disabled>归位</button>
+            </div>
+            <div class="g2">
+              <label class="fld"
+                ><span>X (px)</span><input id="stPosX" class="inp" type="number" disabled
+              /></label>
+              <label class="fld"
+                ><span>Y (px)</span><input id="stPosY" class="inp" type="number" disabled
+              /></label>
+            </div>
+
+            <div class="sec-row">
+              <span class="sec-t">尺寸与图片</span
+              ><label class="chk-mini"
+                ><input id="stKeepRatio" type="checkbox" checked disabled /><span
+                  >锁比例</span
+                ></label
+              >
+            </div>
+            <div class="g2">
+              <label class="fld"
+                ><span>宽</span
+                ><input id="stWidth" class="inp" type="text" placeholder="auto" disabled
+              /></label>
+              <label class="fld"
+                ><span>高</span
+                ><input id="stHeight" class="inp" type="text" placeholder="auto" disabled
+              /></label>
+              <label class="fld"
+                ><span>圆角</span
+                ><input id="stRadius" class="inp" type="text" placeholder="0" disabled
+              /></label>
+              <div class="fld">
+                <span>适应方式</span>
+                <div class="dd" id="fitDd">
+                  <button type="button" class="dd-btn" id="fitDdBtn" disabled>
+                    <span id="fitDdText">默认</span><span class="caret">▾</span>
+                  </button>
+                  <div class="dd-menu hidden" id="fitDdMenu">
+                    <button type="button" class="dd-opt active" data-val="">默认</button>
+                    <button type="button" class="dd-opt" data-val="cover">cover 裁满</button>
+                    <button type="button" class="dd-opt" data-val="contain">contain 完整</button>
+                    <button type="button" class="dd-opt" data-val="fill">fill 拉伸</button>
+                    <button type="button" class="dd-opt" data-val="none">none 原始</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="g3">
+              <button id="fixImgAutoBtn" class="btn out sm" disabled>高自动</button>
+              <button id="fixImgFullBtn" class="btn out sm" disabled>宽100%</button>
+              <button id="fixImgCircleBtn" class="btn out sm" disabled>圆形</button>
+            </div>
+
+            <div class="sec-t">常用清理</div>
+            <div class="g2">
+              <button id="fixNoShadowBtn" class="btn out sm" disabled>去阴影</button>
+              <button id="fixNoBorderBtn" class="btn out sm" disabled>去边框</button>
+              <button id="fixAutoHeightBtn" class="btn out sm" disabled>取消限高</button>
+              <button id="fixNoClipBtn" class="btn out sm" disabled>取消裁剪</button>
+            </div>
+
+            <div id="marginBox" class="spacing-box paired">
+              <div class="sec-row">
+                <span class="sec-t">外边距 Margin (px)</span>
+                <button id="marginPairBtn" class="btn out sm active">成对</button>
+              </div>
+              <div class="g2">
+                <label class="fld"
+                  ><span id="lblMt">上下</span>
+                  <div class="stepper">
+                    <button type="button" class="stp-btn" data-for="stMt" data-step="-1" disabled>
+                      −
+                    </button>
+                    <input id="stMt" class="inp" type="number" disabled />
+                    <button type="button" class="stp-btn" data-for="stMt" data-step="1" disabled>
+                      +
+                    </button>
+                  </div>
+                </label>
+                <label class="fld hide-paired"
+                  ><span>下</span>
+                  <div class="stepper">
+                    <button type="button" class="stp-btn" data-for="stMb" data-step="-1" disabled>
+                      −
+                    </button>
+                    <input id="stMb" class="inp" type="number" disabled />
+                    <button type="button" class="stp-btn" data-for="stMb" data-step="1" disabled>
+                      +
+                    </button>
+                  </div>
+                </label>
+                <label class="fld"
+                  ><span id="lblMl">左右</span>
+                  <div class="stepper">
+                    <button type="button" class="stp-btn" data-for="stMl" data-step="-1" disabled>
+                      −
+                    </button>
+                    <input id="stMl" class="inp" type="number" disabled />
+                    <button type="button" class="stp-btn" data-for="stMl" data-step="1" disabled>
+                      +
+                    </button>
+                  </div>
+                </label>
+                <label class="fld hide-paired"
+                  ><span>右</span>
+                  <div class="stepper">
+                    <button type="button" class="stp-btn" data-for="stMr" data-step="-1" disabled>
+                      −
+                    </button>
+                    <input id="stMr" class="inp" type="number" disabled />
+                    <button type="button" class="stp-btn" data-for="stMr" data-step="1" disabled>
+                      +
+                    </button>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div id="paddingBox" class="spacing-box paired">
+              <div class="sec-row">
+                <span class="sec-t">内边距 Padding (px)</span>
+                <button id="paddingPairBtn" class="btn out sm active">成对</button>
+              </div>
+              <div class="g2">
+                <label class="fld"
+                  ><span id="lblPt">上下</span>
+                  <div class="stepper">
+                    <button type="button" class="stp-btn" data-for="stPt" data-step="-1" disabled>
+                      −
+                    </button>
+                    <input id="stPt" class="inp" type="number" disabled />
+                    <button type="button" class="stp-btn" data-for="stPt" data-step="1" disabled>
+                      +
+                    </button>
+                  </div>
+                </label>
+                <label class="fld hide-paired"
+                  ><span>下</span>
+                  <div class="stepper">
+                    <button type="button" class="stp-btn" data-for="stPb" data-step="-1" disabled>
+                      −
+                    </button>
+                    <input id="stPb" class="inp" type="number" disabled />
+                    <button type="button" class="stp-btn" data-for="stPb" data-step="1" disabled>
+                      +
+                    </button>
+                  </div>
+                </label>
+                <label class="fld"
+                  ><span id="lblPl">左右</span>
+                  <div class="stepper">
+                    <button type="button" class="stp-btn" data-for="stPl" data-step="-1" disabled>
+                      −
+                    </button>
+                    <input id="stPl" class="inp" type="number" disabled />
+                    <button type="button" class="stp-btn" data-for="stPl" data-step="1" disabled>
+                      +
+                    </button>
+                  </div>
+                </label>
+                <label class="fld hide-paired"
+                  ><span>右</span>
+                  <div class="stepper">
+                    <button type="button" class="stp-btn" data-for="stPr" data-step="-1" disabled>
+                      −
+                    </button>
+                    <input id="stPr" class="inp" type="number" disabled />
+                    <button type="button" class="stp-btn" data-for="stPr" data-step="1" disabled>
+                      +
+                    </button>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="sec-t">行内 style</div>
+            <textarea id="stRawStyle" class="ta" spellcheck="false" disabled></textarea>
+            <button id="applyRawBtn" class="btn pri sm" disabled>应用</button>
+          </div>
+        </aside>
+      </main>
+
+      <footer id="statusLine" class="status">就绪</footer>
+    </div>
+
+    <div id="exportCloneHost" class="export-host"></div>
+    <script src="preview.js"></script>
+  </body>
+</html>

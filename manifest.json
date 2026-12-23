@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "网页导出",
+  "version": "0.0.1",
+  "description": "点选网页元素并内联继承样式，支持 A4 排版、对齐线微调、隐藏恢复与 PDF/PNG/HTML 导出。",
+  "permissions": ["sidePanel", "activeTab", "scripting", "storage", "unlimitedStorage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "panel.html" },
+  "action": { "default_title": "网页导出" }
+}
